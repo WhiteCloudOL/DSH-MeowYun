@@ -1,0 +1,7 @@
+/.local/
+/.research/
+/dsh-data/
+/.env
+/node_modules/
+market/node_modules/
+__pycache__/

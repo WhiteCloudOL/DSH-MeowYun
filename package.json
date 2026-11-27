@@ -1,0 +1,18 @@
+{
+  "name": "dsh-meowyun",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "allowScripts": {
+    "@deepseek-ai/dsh-subprocess-local": true,
+    "@google/genai": true,
+    "koffi": true,
+    "node-pty": true,
+    "protobufjs": true
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh": ">=0.2.2-rc.5",
+    "pnpm": "10.15.1",
+    "semver": "7.8.6"
+  }
+}

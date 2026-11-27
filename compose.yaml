@@ -1,0 +1,33 @@
+services:
+  dsh:
+    build: .
+    image: dsh-meowyun:local
+    user: "1000:1000"
+    init: true
+    read_only: true
+    ipc: none
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    cpus: "${DSH_CPUS:-2}"
+    mem_limit: "${DSH_MEMORY:-2g}"
+    ports:
+      - "127.0.0.1:${DSH_PORT:-3080}:3080"
+    environment:
+      DSH_PORT: "${DSH_PORT:-3080}"
+      DSH_PUBLIC_URL: "${DSH_PUBLIC_URL:-}"
+    volumes:
+      - type: bind
+        source: ./dsh-data/mnt
+        target: /workspace
+        bind:
+          create_host_path: false
+    logging:
+      driver: none
+    healthcheck:
+      test: ["CMD", "test", "-s", "/workspace/.runtime/dsh/launch-url"]
+      interval: 15s
+      timeout: 2s
+      start_period: 15s
+      retries: 4

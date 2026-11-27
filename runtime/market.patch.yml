@@ -1,0 +1,7 @@
+- insert:
+    - id: meowyun-config-editor
+      name: ./config-editor.mjs
+    - id: dsh-market
+      name: dshmarket
+      config:
+        allowRestart: false

@@ -1,0 +1,7 @@
+{
+  "name": "dsh-meowyun-market",
+  "private": true,
+  "dependencies": {
+    "dshmarket": "1.84.2"
+  }
+}
