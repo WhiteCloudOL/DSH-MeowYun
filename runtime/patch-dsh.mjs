@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import semver from 'semver'
 
@@ -28,6 +29,31 @@ function patchPlugin(name, replacements, asset = 'index.js') {
 patchPlugin('dsh-client-ui-settings-general', [
   ['controller.open()},children:t(`openDocument`)', 'window.open("/api/meowyun-config/editor","_blank","noopener")},children:t(`openDocument`)'],
 ], 'client.js')
+
+// Commit a document on DSH's origin before navigating to the clean URL.
+// A direct HTTP redirect can withhold a Strict cookie on cross-site launches.
+const loginScript = 'location.replace("./")'
+const loginPage = '<!doctype html><meta charset="utf-8"><title>正在登录 DSH</title>' +
+  `<script>${loginScript}</script><a href="./">打开 DSH</a>`
+const loginCsp = `default-src 'none'; script-src 'sha256-${createHash('sha256').update(loginScript).digest('base64')}'`
+const sessionCookieHeader = '"set-cookie": sessionCookie(cookieName(authority), value, expiresAt, Math.floor(this.maxAgeMilliseconds / 1e3), secure)'
+patchPlugin('dsh-client-connection', [[
+  `res.writeHead(303, {
+					"cache-control": "no-store",
+					"location": "./",
+					"referrer-policy": "no-referrer",
+					${sessionCookieHeader}
+				});
+				res.end();`,
+  `res.writeHead(200, {
+					"cache-control": "no-store",
+					"content-type": "text/html; charset=utf-8",
+					"content-security-policy": ${JSON.stringify(loginCsp)},
+					"referrer-policy": "no-referrer",
+					${sessionCookieHeader}
+				});
+				res.end(${JSON.stringify(loginPage)});`,
+]])
 
 patchPlugin('dsh-session', [
   ['...meta?.cwd === void 0 ? {} : { cwd: meta.cwd },', 'cwd: meowDirectory(meta?.cwd ?? meowRoot),'],
